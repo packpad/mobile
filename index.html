@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>packpad — Remote Android Control</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & Vazirmatn Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Vazirmatn', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#05070b',
+            surface: '#0d121c',
+            borderline: '#161e2e',
+            accent: '#2563eb',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #020408;
+      color: #f8fafc;
+      font-family: 'Inter', 'Vazirmatn', system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Main Mobile-First App Shell */
+    .app-shell {
+      background-color: #05070b;
+      box-shadow: 0 0 90px rgba(37, 99, 235, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+
+    /* Login Radial Glow */
+    .login-glow {
+      background: radial-gradient(circle at 50% 15%, rgba(37, 99, 235, 0.24) 0%, rgba(5, 7, 11, 0) 62%);
+    }
+
+    /* Realistic Phone Bezel */
+    .phone-bezel {
+      background: linear-gradient(145deg, #1d212b 0%, #0a0c11 50%, #151923 100%);
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.9),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.13),
+        0 0 0 1px rgba(0, 0, 0, 0.95);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s ease, height 0.35s ease;
+    }
+
+    /* Landscape Rotation Mode */
+    .phone-landscape {
+      transform: rotate(90deg) scale(0.74);
+    }
+
+    /* Subtle Realistic Glass Reflection on Phone Screen */
+    .phone-glass-reflection {
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 28%, rgba(255, 255, 255, 0) 52%);
+    }
+
+    /* Notification Shade Smooth Spring Transition */
+    .shade-transition {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Sunset Mountain Wallpaper */
+    .android-wallpaper {
+      background: linear-gradient(
+        180deg,
+        #4a3285 0%,
+        #6b4799 24%,
+        #9c649e 48%,
+        #c88295 68%,
+        #8a4c6e 82%,
+        #191224 100%
+      );
+    }
+
+    /* Touch Ripple Animation */
+    @keyframes touchRipple {
+      0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+    }
+    .touch-ripple {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      border: 2px solid rgba(59, 130, 246, 0.95);
+      background: rgba(59, 130, 246, 0.25);
+      pointer-events: none;
+      animation: touchRipple 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 45;
+    }
+
+    /* Pulsing Online Dot */
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+    }
+    .pulse-online {
+      animation: pulseDot 2s infinite;
+    }
+
+    /* Camera Flash Animation */
+    @keyframes flashEffect {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .flash-active {
+      animation: flashEffect 0.32s ease-out forwards;
+    }
+
+    /* Shake Animation */
+    @keyframes shakeCard {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shakeCard 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Slide-up Sheet */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Audio Bars Animation */
+    @keyframes audioBar {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+    .audio-bar-1 { animation: audioBar 0.55s ease-in-out infinite; }
+    .audio-bar-2 { animation: audioBar 0.42s ease-in-out infinite 0.12s; }
+    .audio-bar-3 { animation: audioBar 0.65s ease-in-out infinite 0.2s; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:py-3">
+
+  <!-- Main App Container -->
+  <div id="appShell" class="app-shell relative w-full sm:max-w-[430px] min-h-screen sm:min-h-[860px] sm:h-[94vh] sm:max-h-[920px] sm:rounded-[34px] flex flex-col overflow-hidden select-none">
+
+    <!-- ==================== 1. CLIENT LOGIN SCREEN ==================== -->
+    <div id="loginScreen" dir="rtl" class="login-glow absolute inset-0 z-40 bg-[#05070b] flex flex-col items-center justify-between px-6 py-8 transition-opacity duration-300">
+      <!-- Top Telegram Pill & packpad Brand -->
+      <div class="w-full flex flex-col items-center gap-4 pt-1">
+        <button id="loginTelegramBtn" type="button" class="bg-[#1d74f5] hover:bg-[#2563eb] active:scale-95 transition text-white text-[11px] font-bold tracking-wider px-3.5 py-1 rounded-full flex items-center gap-1.5 shadow-[0_0_16px_rgba(37,99,235,0.45)]" dir="ltr">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M21.944 2.112a1.2 1.2 0 0 0-1.26-.155L2.46 9.575a1.15 1.15 0 0 0 .088 2.15l4.46 1.52 1.72 5.36a1.1 1.1 0 0 0 1.84.42l2.48-2.48 4.46 3.28a1.2 1.2 0 0 0 1.88-.72l3.01-15.68a1.2 1.2 0 0 0-.454-1.313zM9.8 14.3l-.55 3.1-1.15-3.6 9.9-7.15-8.2 7.65z"/></svg>
+          <span>TELEGRAM</span>
+        </button>
+
+        <div class="flex items-center gap-2.5" dir="ltr">
+          <svg class="w-9 h-9 text-[#2563eb]" viewBox="0 0 36 36" fill="none">
+            <path d="M7 7H20C25.5 7 29 10.2 29 15C29 19.8 25.5 23 20 23H14V30" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10.5 12.2H19.2C21.8 12.2 23.6 13.4 23.6 15.2C23.6 17 21.8 18.2 19.2 18.2H10.5V30" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="text-[26px] font-bold tracking-tight text-white">packpad</span>
+        </div>
+      </div>
+
+      <!-- Glassmorphic Login Card -->
+      <div id="loginCard" class="w-full bg-[#0d121c]/90 border border-[#1a2436] rounded-3xl p-6 shadow-2xl backdrop-blur-xl">
+        <div class="text-center mb-6">
+          <h2 class="text-xl font-bold text-white">ورود مشتریان</h2>
+          <p class="text-xs text-slate-400 mt-1.5">احراز هویت امن برای دسترسی به کنترل از راه دور</p>
+        </div>
+
+        <!-- Error Alert -->
+        <div id="loginError" class="hidden mb-4 bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-medium px-3.5 py-2.5 rounded-xl flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 8v4m0 4h.01"/>
+          </svg>
+          <span>نام کاربری یا رمز عبور نامعتبر است.</span>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+          <!-- Username with Dynamic Random 5-Digit Placeholder -->
+          <div>
+            <label for="loginUsername" class="block text-xs font-medium text-slate-300 mb-1.5">نام کاربری (شناسه مشتری)</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 right-3.5 flex items-center text-slate-400 pointer-events-none">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M5 20a7 7 0 0114 0"/>
+                </svg>
+              </span>
+              <input id="loginUsername" type="text" autocomplete="username" placeholder="مثال: 73914" dir="ltr" class="w-full bg-[#05070b] border border-[#1e293b] focus:border-blue-500 rounded-xl pr-10 pl-3.5 py-3 text-sm text-white text-right placeholder-slate-500 outline-none transition" required />
+            </div>
+          </div>
+
+          <!-- Password with Visibility Toggle -->
+          <div>
+            <label for="loginPassword" class="block text-xs font-medium text-slate-300 mb-1.5">رمز عبور</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 right-3.5 flex items-center text-slate-400 pointer-events-none">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>
+                </svg>
+              </span>
+              <input id="loginPassword" type="password" autocomplete="current-password" placeholder="رمز عبور خود را وارد کنید" dir="ltr" class="w-full bg-[#05070b] border border-[#1e293b] focus:border-blue-500 rounded-xl pr-10 pl-10 py-3 text-sm text-white text-right placeholder-slate-500 outline-none transition" required />
+              <button id="togglePasswordBtn" type="button" aria-label="Toggle Password" class="absolute inset-y-0 left-3 flex items-center text-slate-400 hover:text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Remember Session Checkbox -->
+          <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer pt-0.5">
+            <input id="rememberSession" type="checkbox" checked class="w-3.5 h-3.5 accent-blue-600 rounded" />
+            <span>ذخیره نشست امن در این مرورگر</span>
+          </label>
+
+          <!-- Submit Button -->
+          <button id="loginSubmitBtn" type="submit" class="w-full bg-[#2563eb] hover:bg-[#1d4ed8] active:scale-[0.98] transition text-white text-sm font-bold py-3.5 rounded-xl shadow-[0_6px_24px_rgba(37,99,235,0.35)] flex items-center justify-center gap-2">
+            <span id="loginBtnText">ورود به پنل</span>
+            <svg id="loginSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- Footer Encryption Badge -->
+      <div class="text-center text-[11px] text-slate-500 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+        <span>PackPad Relay • رمزنگاری سرتاسری AES-256</span>
+      </div>
+    </div>
+
+    <!-- ==================== 2. TOP HEADER ==================== -->
+    <header class="shrink-0 pt-2.5 pb-2 px-4 border-b border-[#141b29] bg-[#05070b]/95 backdrop-blur-md z-20">
+      <!-- Floating TELEGRAM Badge -->
+      <div class="flex justify-center mb-2">
+        <button id="telegramBtn" class="bg-[#1d74f5] hover:bg-[#2563eb] active:scale-95 transition text-white text-[11px] font-bold tracking-wider px-3.5 py-1 rounded-full flex items-center gap-1.5 shadow-[0_0_16px_rgba(37,99,235,0.45)]">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M21.944 2.112a1.2 1.2 0 0 0-1.26-.155L2.46 9.575a1.15 1.15 0 0 0 .088 2.15l4.46 1.52 1.72 5.36a1.1 1.1 0 0 0 1.84.42l2.48-2.48 4.46 3.28a1.2 1.2 0 0 0 1.88-.72l3.01-15.68a1.2 1.2 0 0 0-.454-1.313zM9.8 14.3l-.55 3.1-1.15-3.6 9.9-7.15-8.2 7.65z"/></svg>
+          <span>TELEGRAM</span>
+        </button>
+      </div>
+
+      <!-- Main Header Controls -->
+      <div class="flex items-center justify-between">
+        <!-- Top-Left: Settings Gear -->
+        <button id="settingsBtn" aria-label="Settings" class="p-2 -ml-1 rounded-xl text-slate-400 hover:text-white hover:bg-[#0f1624] active:scale-95 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+
+        <!-- Center: packpad Logo -->
+        <div class="flex items-center gap-2">
+          <svg class="w-7 h-7 text-[#2563eb]" viewBox="0 0 36 36" fill="none">
+            <path d="M7 7H20C25.5 7 29 10.2 29 15C29 19.8 25.5 23 20 23H14V30" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10.5 12.2H19.2C21.8 12.2 23.6 13.4 23.6 15.2C23.6 17 21.8 18.2 19.2 18.2H10.5V30" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="text-[21px] font-bold tracking-tight text-white">packpad</span>
+        </div>
+
+        <!-- Top-Right: Display / Quality Menu -->
+        <button id="displayMenuBtn" aria-label="Display Options" class="p-2 -mr-1 rounded-xl text-slate-400 hover:text-white hover:bg-[#0f1624] active:scale-95 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="12" rx="2"/>
+            <path stroke-linecap="round" d="M8 20h8M12 16v4"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 3. MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 flex flex-col overflow-y-auto px-3.5 pt-2.5 pb-2 relative">
+
+      <!-- VIEW 1: REMOTE CONTROL SCREEN -->
+      <section id="view-remote" class="flex-1 flex flex-col">
+        <!-- Connection Status Card + Live Telemetry -->
+        <div class="bg-[#0d121c] border border-[#161e2e] rounded-2xl px-3.5 py-2.5 shadow-lg shrink-0">
+          <div class="flex items-center justify-between">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-[#22c55e] pulse-online inline-block shrink-0"></span>
+                <span id="statusText" class="text-xs font-medium text-slate-300">Connected</span>
+                <span class="text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded">AES-256</span>
+              </div>
+              <h1 class="text-[16px] font-bold text-white leading-tight mt-0.5">Android Device</h1>
+              <p id="statusSubtitle" class="text-[11px] text-slate-400 mt-0.5">Online • ID: 842 910 356</p>
+            </div>
+            <button id="connectToggleBtn" class="bg-[#2563eb] hover:bg-[#1d4ed8] active:scale-95 transition text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md shrink-0">
+              Disconnect
+            </button>
+          </div>
+
+          <!-- Live Telemetry Bar -->
+          <div id="telemetryRow" class="mt-2 pt-2 border-t border-[#161e2e] flex items-center justify-between text-[10px] font-mono text-slate-400">
+            <span>PING: <strong id="pingStat" class="text-emerald-400">18 ms</strong></span>
+            <span>FPS: <strong id="fpsStat" class="text-blue-400">60</strong></span>
+            <span>BITRATE: <strong id="bitrateStat" class="text-slate-200">4.2 Mbps</strong></span>
+            <span id="audioStreamBadge" class="hidden items-center gap-1 text-blue-400">
+              <span class="inline-flex items-end gap-[2px] h-3">
+                <span class="w-[2px] bg-blue-400 audio-bar-1"></span>
+                <span class="w-[2px] bg-blue-400 audio-bar-2"></span>
+                <span class="w-[2px] bg-blue-400 audio-bar-3"></span>
+              </span>
+              <span>AUDIO</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Central Interactive Android Phone Viewport -->
+        <div id="viewportContainer" class="flex-1 flex items-center justify-center my-2.5 relative">
+
+          <!-- Live Screen Recording Badge -->
+          <div id="recBadge" class="hidden absolute top-1 left-1/2 -translate-x-1/2 z-30 bg-rose-600/90 backdrop-blur-md text-white text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5 shadow-lg">
+            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+            <span id="recTimer">REC 00:00</span>
+          </div>
+
+          <!-- CONNECTED STATE: Realistic Android Phone -->
+          <div id="phoneMockup" class="phone-bezel relative w-[268px] h-[500px] max-h-full rounded-[38px] p-[9px] flex flex-col">
+            <!-- Clickable Hardware Side Buttons -->
+            <button id="hwVolUp" title="Volume Up" class="absolute -left-[3.5px] top-24 w-[3.5px] h-9 bg-[#2c3242] hover:bg-blue-500 rounded-l transition"></button>
+            <button id="hwVolDown" title="Volume Down" class="absolute -left-[3.5px] top-36 w-[3.5px] h-9 bg-[#2c3242] hover:bg-blue-500 rounded-l transition"></button>
+            <button id="hwPower" title="Power / Lock" class="absolute -right-[3.5px] top-28 w-[3.5px] h-12 bg-[#2c3242] hover:bg-rose-500 rounded-r transition"></button>
+
+            <!-- Inner Screen -->
+            <div id="phoneScreen" class="android-wallpaper relative w-full h-full rounded-[30px] overflow-hidden flex flex-col justify-between cursor-crosshair">
+
+              <!-- Brightness Dimming Layer -->
+              <div id="brightnessOverlay" class="pointer-events-none absolute inset-0 bg-black opacity-0 z-30 transition-opacity duration-150"></div>
+
+              <!-- Camera/Screenshot Flash Layer -->
+              <div id="flashOverlay" class="pointer-events-none absolute inset-0 bg-white opacity-0 z-50"></div>
+
+              <!-- Subtle Glass Reflection & Flashlight Top Glow -->
+              <div class="phone-glass-reflection pointer-events-none absolute inset-0 z-30"></div>
+              <div id="flashlightGlow" class="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 w-36 h-16 rounded-full bg-amber-200/45 blur-2xl opacity-0 transition-opacity duration-300 z-30"></div>
+
+              <!-- Mountain Silhouette SVG -->
+              <!-- Pull-down Quick Settings / Notification Shade (Draggable) -->
+              <div id="quickSettingsShade" style="transform: translateY(-100%);" class="shade-transition absolute inset-0 z-40 bg-[#070a12]/95 backdrop-blur-xl px-3.5 pt-3 pb-2 flex flex-col justify-between text-white">
+                <div class="overflow-y-auto pr-0.5 flex-1">
+                  <!-- Shade Top Header: Time, Date & Battery -->
+                  <div class="flex items-center justify-between text-[11px] text-slate-200 mb-3">
+                    <div>
+                      <span id="shadeClock" class="font-bold text-sm text-white">1:00</span>
+                      <span id="shadeDate" class="text-[10px] text-slate-400 ml-1.5">Sun, Dec 6</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[10px] font-mono">
+                      <span id="shadeBatteryBadge" class="text-emerald-400 font-semibold">🔋 87%</span>
+                    </div>
+                  </div>
+
+                  <!-- 8 Interactive Quick Settings Tiles -->
+                  <div class="grid grid-cols-4 gap-1.5 text-[9px]">
+                    <button data-tile="wifi" class="qs-tile bg-blue-600 text-white rounded-xl py-2 px-1 flex flex-col items-center gap-1 font-medium transition active:scale-95">
+                      <span class="text-xs">📶</span><span>Wi-Fi</span>
+                    </button>
+                    <button data-tile="mobile" class="qs-tile bg-blue-600 text-white rounded-xl py-2 px-1 flex flex-col items-center gap-1 font-medium transition active:scale-95">
+                      <span class="text-xs">📡</span><span>Data</span>
+                    </button>
+                    <button data-tile="bt" class="qs-tile bg-blue-600 text-white rounded-xl py-2 px-1 flex flex-col items-center gap-1 font-medium transition active:scale-95">
+                      <span class="text-xs">ᛒ</span><span>BT</span>
+                    </button>
+                    <button data-tile="airplane" class="qs-tile bg-[#161e2e] text-slate-300 rounded-xl py-2 px-1 flex flex-col items-center gap-1 font-medium transition active:scale-95">
+                      <span class="text-xs">✈️</span><span>Airplane</span>
+                    </button>
+                    <button data-tile="torch" class="qs-tile bg-[#161e2e] text-slate-300 rounded-xl py-2 px-1 flex flex-col items-center gap-1 font-medium transition active:scale-95">
+                      <span class="text-xs">🔦</span><span>Torch</span>
+                    </button>
+                    <button data-tile="dnd" class="qs-tile bg-[#161e2e] text-slate-300 rounded-xl py-2 px-1 flex flex-col items-center gap-1 font-medium transition active:scale-95">
+                      <span class="text-xs">🌙</span><span>DND</span>
+                    </button>
+                    <button data-tile="rotate" class="qs-tile bg-[#161e2e] text-slate-300 rounded-xl py-2 px-1 flex flex-col items-center gap-1 font-medium transition active:scale-95">
+                      <span class="text-xs">🔄</span><span>Rotate</span>
+                    </button>
+                    <button data-tile="battery" class="qs-tile bg-[#161e2e] text-slate-300 rounded-xl py-2 px-1 flex flex-col items-center gap-1 font-medium transition active:scale-95">
+                      <span class="text-xs">🔋</span><span>Saver</span>
+                    </button>
+                  </div>
+
+                  <!-- Brightness Slider -->
+                  <div class="mt-3 bg-[#111726] rounded-xl p-2.5 border border-[#1b2436]">
+                    <div class="flex justify-between text-[10px] text-slate-300 mb-1.5">
+                      <span>☀️ Brightness</span>
+                      <span id="brightnessVal" class="font-mono text-blue-400">100%</span>
+                    </div>
+                    <input id="brightnessSlider" type="range" min="25" max="100" value="100" class="w-full accent-blue-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
+                  </div>
+
+                  <!-- Notifications Section -->
+                  <div class="mt-3">
+                    <div class="flex items-center justify-between mb-1.5 px-0.5">
+                      <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Notifications</span>
+                      <button id="clearAllNotifsBtn" class="text-[10px] text-blue-400 hover:text-blue-300 font-semibold">Clear all</button>
+                    </div>
+                    <div id="shadeNotifList" class="space-y-1.5 text-[10px]"></div>
+                  </div>
+                </div>
+
+                <!-- Bottom Drag Handle to Close Shade -->
+                <div id="shadeDragHandle" class="pt-2 pb-1 flex flex-col items-center cursor-ns-resize select-none">
+                  <div class="w-10 h-1 rounded-full bg-slate-500/80 hover:bg-blue-400 transition"></div>
+                  <span class="text-[9px] text-slate-500 mt-1">Drag up or tap to close</span>
+                </div>
+              </div>
+
+              <!-- Privacy Mode Overlay -->
+              <div id="privacyOverlay" class="hidden absolute inset-0 z-40 bg-[#020408] flex flex-col items-center justify-center text-center p-5">
+                <div class="w-12 h-12 rounded-2xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-3">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/></svg>
+                </div>
+                <p class="text-xs font-bold text-white">Privacy Shield Active</p>
+                <p class="text-[10px] text-slate-400 mt-1 mb-4">Remote physical screen is blacked out for security.</p>
+                <button id="disablePrivacyBtn" class="bg-blue-600 hover:bg-blue-500 text-[11px] font-semibold px-3.5 py-1.5 rounded-full text-white">Disable Privacy</button>
+              </div>
+
+              <!-- Lock Screen Overlay -->
+              <div id="phoneLockOverlay" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center text-white p-6 text-center">
+                <svg class="w-9 h-9 text-blue-400 mb-2.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>
+                </svg>
+                <p class="text-sm font-semibold">Screen Locked</p>
+                <p class="text-[10px] text-slate-400 mt-1 mb-4">Tap below or press Power button</p>
+                <button id="unlockPhoneBtn" class="bg-blue-600 hover:bg-blue-500 text-xs font-semibold px-4 py-1.5 rounded-full">Unlock</button>
+              </div>
+
+              <!-- Volume HUD Overlay -->
+              <div id="volumeHud" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute right-2.5 top-1/2 -translate-y-1/2 z-40 bg-[#0b1019]/90 border border-white/10 rounded-full py-2.5 px-1.5 flex flex-col items-center gap-1.5 shadow-xl">
+                <span class="text-[10px]">🔊</span>
+                <div class="w-1.5 h-20 bg-slate-700 rounded-full overflow-hidden flex flex-col justify-end">
+                  <div id="volumeBarFill" class="w-full bg-blue-500 rounded-full transition-all duration-150" style="height: 65%;"></div>
+                </div>
+                <span id="volumeHudText" class="text-[8px] font-mono text-slate-300">65%</span>
+              </div>
+
+              <!-- Reboot Sequence Overlay -->
+              <div id="rebootOverlay" class="hidden absolute inset-0 z-50 bg-[#020408] flex flex-col items-center justify-center text-center p-5">
+                <div class="w-10 h-10 rounded-2xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center mb-3">
+                  <svg class="w-5 h-5 text-blue-400 animate-spin" viewBox="0 0 24 24" fill="none">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                  </svg>
+                </div>
+                <p id="rebootStatusText" class="text-xs font-semibold text-white">Rebooting...</p>
+              </div>
+
+              <!-- Android Status Bar (Drag Down or Click to Open Notification Shade) -->
+              <div id="phoneStatusBar" title="Drag down or click for Quick Settings" class="relative z-20 flex items-center justify-between px-3.5 pt-2 pb-1.5 text-[10px] font-semibold text-white/95 cursor-ns-resize hover:bg-white/10 transition touch-none">
+                <div class="flex items-center gap-1">
+                  <span id="phoneClock">1:00</span>
+                  <span id="sbDndIcon" class="hidden text-[9px]" title="Do Not Disturb">🌙</span>
+                  <span id="sbBtIcon" class="text-[9px] text-blue-300" title="Bluetooth">ᛒ</span>
+                </div>
+                <!-- Punch-hole Camera -->
+                <div class="w-2.5 h-2.5 rounded-full bg-black border border-white/15"></div>
+                <div class="flex items-center gap-1">
+                  <span id="sbAirplaneIcon" class="hidden text-[10px] text-amber-300" title="Airplane Mode">✈️</span>
+                  <span id="sbDataIcon" class="text-[9px]">5G</span>
+                  <svg id="sbWifiIcon" class="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9z"/></svg>
+                  <span id="sbBatteryText" class="text-[9px] transition-colors">87%</span>
+                </div>
+              </div>
+
+              <!-- HOME SCREEN -->
+              <div id="phoneHomeScreen" class="relative z-10 flex-1 flex flex-col justify-between px-4 pt-4 pb-2">
+                <div>
+                  <p id="phoneDate" class="text-[14px] font-medium text-white/95 drop-shadow">Sun, Dec 6</p>
+                  <p class="text-[10px] text-white/70 mt-0.5">Tap top bar for Quick Settings</p>
+                </div>
+
+                <div class="space-y-3.5 mb-1">
+                  <!-- App Row -->
+                  <div class="grid grid-cols-4 gap-2 text-center">
+                    <button data-app="google" class="phone-app-btn flex flex-col items-center gap-1 group">
+                      <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md group-active:scale-90 transition">
+                        <svg class="w-5 h-5" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                      </div>
+                      <span class="text-[9px] text-white/95 drop-shadow">Google</span>
+                    </button>
+
+                    <button data-app="playstore" class="phone-app-btn flex flex-col items-center gap-1 group">
+                      <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md group-active:scale-90 transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M3.6 2.4c-.3.3-.5.8-.5 1.4v16.4c0 .6.2 1.1.5 1.4l.1.1 9.2-9.2v-.2L3.7 2.3l-.1.1z"/><path fill="#34A853" d="M16 15.6l-3.1-3.1v-.2L16 9.2l.1.1 3.6 2.1c1 .6 1 1.6 0 2.2l-3.6 2-.1 0z"/><path fill="#FBBC05" d="M16.1 15.5L12.9 12.3 3.6 21.6c.4.4 1 .4 1.7 0l10.8-6.1z"/><path fill="#EA4335" d="M16.1 9.3L5.3 3.2c-.7-.4-1.3-.4-1.7 0l9.3 9.3 3.2-3.2z"/></svg>
+                      </div>
+                      <span class="text-[9px] text-white/95 drop-shadow">Play Store</span>
+                    </button>
+
+                    <button data-app="photos" class="phone-app-btn flex flex-col items-center gap-1 group">
+                      <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md group-active:scale-90 transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 2a5 5 0 0 1 5 5v5h-5V2z"/><path fill="#FBBC05" d="M2 12a5 5 0 0 1 5-5h5v5H2z"/><path fill="#34A853" d="M12 22a5 5 0 0 1-5-5v-5h5v10z"/><path fill="#4285F4" d="M22 12a5 5 0 0 1-5 5h-5v-5h10z"/></svg>
+                      </div>
+                      <span class="text-[9px] text-white/95 drop-shadow">Photos</span>
+                    </button>
+                    <div></div>
+                  </div>
+
+                  <!-- Bottom Dock -->
+                  <div class="grid grid-cols-4 gap-2 pt-1">
+                    <button data-app="phone" class="phone-app-btn flex items-center justify-center group">
+                      <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md group-active:scale-90 transition">
+                        <svg class="w-5 h-5 text-[#1a73e8] fill-current" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+                      </div>
+                    </button>
+                    <button data-app="messages" class="phone-app-btn flex items-center justify-center group">
+                      <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md group-active:scale-90 transition">
+                        <svg class="w-5 h-5 text-[#1a73e8] fill-current" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
+                      </div>
+                    </button>
+                    <button data-app="chrome" class="phone-app-btn flex items-center justify-center group">
+                      <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md group-active:scale-90 transition">
+                        <svg class="w-6 h-6" viewBox="0 0 48 48"><circle cx="24" cy="24" r="10" fill="#4285F4"/><path fill="#EA4335" d="M24 4C15.5 4 8.3 9.3 5.5 16.8L14.8 32.8C13.6 30.2 13 27.2 13 24c0-6.1 4.9-11 11-11h18.4C39.2 7.6 32.1 4 24 4z"/><path fill="#34A853" d="M5.5 16.8C4.5 19.1 4 21.5 4 24c0 10.3 7.8 18.8 17.8 19.9l9.3-16.1c-1.8 3.1-5.2 5.2-9.1 5.2-4.4 0-8.2-2.6-10-6.3L5.5 16.8z"/><path fill="#FBBC05" d="M42.4 13H24c6.1 0 11 4.9 11 11 0 2.1-.6 4-1.6 5.6L21.8 43.9c.7.1 1.5.1 2.2.1 11 0 20-9 20-20 0-3.9-1.1-7.5-3.1-10.6z"/></svg>
+                      </div>
+                    </button>
+                    <button data-app="camera" class="phone-app-btn flex items-center justify-center group">
+                      <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md group-active:scale-90 transition">
+                        <svg class="w-5 h-5 text-slate-700 fill-current" viewBox="0 0 24 24"><path d="M9 3L7.17 5H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.17L15 3H9zm3 15a5 5 0 110-10 5 5 0 010 10zm0-2a3 3 0 100-6 3 3 0 000 6z"/></svg>
+                      </div>
+                    </button>
+                  </div>
+
+                  <!-- Google Search Bar -->
+                  <div class="bg-white/95 rounded-full h-8 px-3 flex items-center justify-between shadow-md">
+                    <div class="flex items-center gap-2 flex-1 min-w-0">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                      <input id="phoneSearchInput" type="text" placeholder="Search..." class="w-full bg-transparent text-slate-800 text-[11px] outline-none placeholder-slate-400" />
+                    </div>
+                    <svg class="w-3.5 h-3.5 text-blue-500 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.92V21h2v-3.08A7 7 0 0019 11h-2z"/></svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ACTIVE APP CONTAINER -->
+              <div id="phoneAppContainer" class="hidden relative z-10 flex-1 bg-[#0b0f19] text-white flex flex-col overflow-hidden"></div>
+
+              <!-- Android Navigation Bar -->
+              <div class="relative z-20 h-8 bg-black/45 backdrop-blur-sm flex items-center justify-around px-8 text-white/90">
+                <button id="androidBackBtn" aria-label="Back" class="p-1.5 hover:bg-white/10 rounded-full active:scale-90 transition">
+                  <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M18 4L6 12l12 8V4z"/></svg>
+                </button>
+                <button id="androidHomeBtn" aria-label="Home" class="p-1.5 hover:bg-white/10 rounded-full active:scale-90 transition">
+                  <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+                </button>
+                <button id="androidRecentsBtn" aria-label="Recents" class="p-1.5 hover:bg-white/10 rounded-full active:scale-90 transition">
+                  <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- DISCONNECTED STATE -->
+          <div id="disconnectedPanel" class="hidden w-full max-w-[330px] bg-[#0d121c] border border-[#161e2e] rounded-3xl p-6 text-center shadow-2xl">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-[#161e2e] flex items-center justify-center text-blue-400">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="12" rx="2"/><path stroke-linecap="round" d="M8 20h8M12 16v4"/>
+              </svg>
+            </div>
+            <h2 class="text-base font-bold text-white">Session Disconnected</h2>
+            <p id="relayStepText" class="text-xs text-slate-400 mt-1 mb-5">Enter Remote ID to reconnect to PackPad Relay.</p>
+
+            <input id="remoteIdInput" type="text" value="842 910 356" maxlength="11" class="mb-4 w-full bg-[#05070b] border border-[#1e293b] focus:border-blue-500 rounded-xl px-4 py-2.5 text-center text-base font-mono tracking-widest text-white outline-none" />
+
+            <button id="reconnectBtn" class="w-full bg-[#2563eb] hover:bg-[#1d4ed8] active:scale-95 transition text-white text-sm font-semibold py-3 rounded-xl shadow-lg flex items-center justify-center gap-2">
+              <span id="reconnectBtnText">Connect</span>
+              <svg id="reconnectSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DEVICES TAB (STRICTLY ONLY ONE DEVICE, NO ANDROID VERSION) -->
+      <section id="view-devices" class="hidden flex-1 flex flex-col gap-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-bold text-white">Connected Device</h2>
+          <span class="text-xs text-emerald-400 font-medium">1 Online</span>
+        </div>
+
+        <div class="bg-[#0d121c] border border-blue-500/40 rounded-2xl p-4 shadow-lg">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <rect x="6" y="2" width="12" height="20" rx="2.5"/><path stroke-linecap="round" d="M11 18h2"/>
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-online"></span>
+                  <h3 class="text-sm font-bold text-white">Android Device</h3>
+                </div>
+                <p class="text-[11px] font-mono text-slate-400 mt-0.5">ID: 842 910 356</p>
+              </div>
+            </div>
+            <button id="openDeviceBtn" class="bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold px-3.5 py-2 rounded-xl active:scale-95 transition">
+              Control
+            </button>
+          </div>
+
+          <!-- Device Telemetry Grid (No OS/Android Version) -->
+          <div class="grid grid-cols-2 gap-2 text-[11px] pt-3 border-t border-[#161e2e]">
+            <div class="bg-[#05070b] rounded-xl p-2.5 border border-[#161e2e]">
+              <span class="text-slate-500 block">Status</span>
+              <span class="text-emerald-400 font-semibold">Online</span>
+            </div>
+            <div class="bg-[#05070b] rounded-xl p-2.5 border border-[#161e2e]">
+              <span class="text-slate-500 block">Battery</span>
+              <span class="text-slate-200 font-semibold">87% • Healthy</span>
+            </div>
+            <div class="bg-[#05070b] rounded-xl p-2.5 border border-[#161e2e]">
+              <span class="text-slate-500 block">Signal</span>
+              <span class="text-blue-400 font-semibold">Wi-Fi 5GHz</span>
+            </div>
+            <div class="bg-[#05070b] rounded-xl p-2.5 border border-[#161e2e]">
+              <span class="text-slate-500 block">IP Address</span>
+              <span class="text-slate-200 font-mono">192.168.1.104</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: CHAT & SESSION LOGS -->
+      <section id="view-chat" class="hidden flex-1 flex flex-col bg-[#0d121c] border border-[#161e2e] rounded-2xl overflow-hidden">
+        <div class="px-3 py-2.5 border-b border-[#161e2e] flex items-center justify-between">
+          <div class="flex bg-[#05070b] p-1 rounded-xl border border-[#161e2e] text-[11px] font-semibold">
+            <button id="subTabChat" class="px-3 py-1 rounded-lg bg-[#2563eb] text-white transition">Remote Chat</button>
+            <button id="subTabLogs" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">Session Logs</button>
+          </div>
+          <span class="text-[10px] font-mono text-emerald-400">TLS 1.3</span>
+        </div>
+
+        <!-- Chat Panel -->
+        <div id="chatPanel" class="flex-1 flex flex-col overflow-hidden">
+          <div id="chatMessages" class="flex-1 p-3.5 space-y-2.5 overflow-y-auto text-xs">
+            <div class="flex flex-col items-start">
+              <div class="bg-[#161e2e] text-slate-200 px-3 py-2 rounded-2xl rounded-tl-sm max-w-[82%]">
+                Remote session authorized on Android Device (842 910 356).
+              </div>
+              <span class="text-[10px] text-slate-500 mt-1 ml-1">System</span>
+            </div>
+          </div>
+          <form id="chatForm" class="p-2.5 border-t border-[#161e2e] flex gap-2">
+            <input id="chatInput" type="text" placeholder="Message remote device..." class="flex-1 bg-[#05070b] border border-[#1e293b] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-blue-500" />
+            <button type="submit" class="bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-3.5 py-2 rounded-xl text-xs font-semibold">Send</button>
+          </form>
+        </div>
+
+        <!-- Session Logs Panel -->
+        <div id="logsPanel" class="hidden flex-1 p-3 overflow-y-auto font-mono text-[10px] space-y-1.5 bg-[#05070b] text-slate-300">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- VIEW 4: FILE MANAGER (/storage/emulated/0/) -->
+      <section id="view-files" class="hidden flex-1 flex flex-col gap-3">
+        <div class="bg-[#0d121c] border border-[#161e2e] rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Remote Storage</h2>
+              <p class="text-[10px] font-mono text-slate-400">/storage/emulated/0/</p>
+            </div>
+            <label class="cursor-pointer text-xs bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-3 py-1.5 rounded-xl font-semibold active:scale-95 transition">
+              + Upload
+              <input id="realFileInput" type="file" class="hidden" />
+            </label>
+          </div>
+          <!-- Storage Bar -->
+          <div class="w-full h-1.5 bg-[#161e2e] rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 w-[64%]"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+            <span>82.4 GB used</span>
+            <span>128 GB total</span>
+          </div>
+        </div>
+
+        <!-- Upload Progress Banner -->
+        <div id="uploadProgressBox" class="hidden bg-[#0d121c] border border-blue-500/40 rounded-2xl p-3 text-xs">
+          <div class="flex justify-between mb-1">
+            <span id="uploadFileName" class="font-semibold text-white truncate max-w-[180px]">file.zip</span>
+            <span id="uploadSpeedText" class="text-blue-400 font-mono text-[10px]">6.4 MB/s</span>
+          </div>
+          <div class="w-full h-1.5 bg-[#161e2e] rounded-full overflow-hidden">
+            <div id="uploadBarFill" class="h-full bg-blue-500 transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="fileManagerList" class="space-y-2 overflow-y-auto"></div>
+      </section>
+
+      <!-- VIEW 5: ACCOUNT TAB -->
+      <section id="view-account" class="hidden flex-1 flex flex-col gap-3">
+        <div class="bg-[#0d121c] border border-[#161e2e] rounded-2xl p-4 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-lg">
+            P
+          </div>
+          <div>
+            <h2 id="accountClientId" class="text-base font-bold text-white">Client ID: —</h2>
+            <p class="text-xs text-blue-400 font-medium">PackPad Pro • Enterprise Relay</p>
+          </div>
+        </div>
+
+        <div class="bg-[#0d121c] border border-[#161e2e] rounded-2xl p-4 space-y-2.5 text-xs">
+          <div class="flex justify-between"><span class="text-slate-400">Active Target</span><span class="text-white font-semibold">Android Device</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Target ID</span><span class="text-slate-200 font-mono">842 910 356</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Encryption</span><span class="text-emerald-400 font-mono">AES-256-GCM / TLS 1.3</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Relay Node</span><span class="text-slate-200">EU-Central-04</span></div>
+        </div>
+
+        <button id="accountLogoutBtn" class="w-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-bold py-3 rounded-2xl active:scale-95 transition">
+          Sign Out (خروج از حساب)
+        </button>
+      </section>
+    </main>
+
+    <!-- ==================== 4. 5-BUTTON ACTION TOOLBAR ==================== -->
+    <div id="controlActionBar" class="shrink-0 mx-3 mb-2 bg-[#0b1019] border border-[#161e2e] rounded-2xl px-1 py-2 grid grid-cols-5 gap-1">
+      <button id="actControl" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-[#3b82f6] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3l14 9-6 1.5L10.5 20 5 3z"/></svg>
+        <span class="text-[10px] font-medium">Control</span>
+      </button>
+      <button id="actKeyboard" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-slate-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path stroke-linecap="round" d="M7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10"/></svg>
+        <span class="text-[10px] font-medium">Keyboard</span>
+      </button>
+      <button id="actClipboard" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-slate-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <span class="text-[10px] font-medium">Clipboard</span>
+      </button>
+      <button id="actFileTransfer" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-slate-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8m0 0l-2-2m2 2l-2 2M16 14H8m0 0l2-2m-2 2l2 2"/></svg>
+        <span class="text-[10px] font-medium">File Transfer</span>
+      </button>
+      <button id="actMore" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-slate-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>
+        <span class="text-[10px] font-medium">More</span>
+      </button>
+    </div>
+
+    <!-- ==================== 5. BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="shrink-0 bg-[#05070b] border-t border-[#141b29] px-2 py-2.5 grid grid-cols-5">
+      <button data-tab="remote" class="nav-tab flex items-center justify-center py-1 text-[#3b82f6] transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path stroke-linecap="round" d="M8 20h8M12 16v4"/></svg>
+      </button>
+      <button data-tab="devices" class="nav-tab flex items-center justify-center py-1 text-slate-500 hover:text-slate-300 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>
+      </button>
+      <button data-tab="chat" class="nav-tab flex items-center justify-center py-1 text-slate-500 hover:text-slate-300 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+      </button>
+      <button data-tab="files" class="nav-tab flex items-center justify-center py-1 text-slate-500 hover:text-slate-300 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+      </button>
+      <button data-tab="account" class="nav-tab flex items-center justify-center py-1 text-slate-500 hover:text-slate-300 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M5 20a7 7 0 0114 0"/></svg>
+      </button>
+    </nav>
+
+    <!-- ==================== MODAL OVERLAY ==================== -->
+    <div id="modalBackdrop" class="hidden absolute inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-end justify-center">
+      <div id="modalSheet" class="animate-slide-up w-full bg-[#0d121c] border-t border-[#1e293b] rounded-t-3xl p-5 max-h-[85%] overflow-y-auto"></div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="pointer-events-none opacity-0 transition-all duration-300 absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-[#161e2e]/95 border border-blue-500/30 text-white text-xs font-medium px-4 py-2 rounded-full shadow-xl whitespace-nowrap">
+      Notification
+    </div>
+
+    <!-- ==================== HANDSHAKE OVERLAY ==================== -->
+    <div id="handshakeOverlay" class="hidden absolute inset-0 z-50 bg-[#05070b]/92 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-blue-600/15 border border-blue-500/40 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6 text-blue-400 animate-spin" viewBox="0 0 24 24" fill="none">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle>
+          <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+        </svg>
+      </div>
+      <p id="handshakeStepText" class="text-sm font-semibold text-white">Authenticating...</p>
+      <p class="text-[11px] font-mono text-slate-400 mt-1">PackPad Relay • AES-256-GCM</p>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      // -------------------- STRICT 25 NUMERIC CREDENTIALS --------------------
+      const VALID_USERS = {
+        '48291': '739104',
+        '19504': '824619',
+        '73620': '510938',
+        '84159': '296471',
+        '30742': '648205',
+        '62918': '915382',
+        '51483': '407296',
+        '96037': '183750',
+        '27865': '762941',
+        '40319': '359028',
+        '85924': '604817',
+        '14670': '928365',
+        '79205': '571490',
+        '38516': '840273',
+        '61049': '236954',
+        '92731': '495182',
+        '53890': '718603',
+        '26417': '382049',
+        '70953': '954716',
+        '45182': '613820',
+        '88360': '149537',
+        '17249': '806291',
+        '64508': '527468',
+        '39175': '270913',
+        '58026': '683154'
+      };
+
+      // -------------------- APPLICATION STATE --------------------
+      const state = {
+        currentUser: null,
+        connected: true,
+        controlMode: true,
+        soundEnabled: true,
+        autoReconnect: true,
+        quality: '1080p HD',
+        fpsCap: 60,
+        codec: 'H.264',
+        volume: 65,
+        isRecording: false,
+        recSeconds: 0,
+        recInterval: null,
+        audioStream: false,
+        privacyMode: false,
+        landscape: false,
+        shadeOpen: false,
+        qs: {
+          wifi: true,
+          mobile: true,
+          bt: true,
+          airplane: false,
+          torch: false,
+          dnd: false,
+          rotate: false,
+          battery: false
+        },
+        notifications: [
+          { id: 1, app: 'PackPad Service', text: 'Remote session active (AES-256)', time: 'now', icon: '🛡️' },
+          { id: 2, app: 'Telegram', text: 'New message from Support', time: '2m', icon: '✈️' },
+          { id: 3, app: 'System', text: 'Battery optimization running', time: '14m', icon: '⚡' }
+        ],
+        remoteClipboard: 'https://packpad.io/session/842910356',
+        clipboardHistory: ['https://packpad.io/session/842910356', 'Meeting notes synced'],
+        dialNumber: '',
+        smsMessages: [
+          { from: 'PackPad Security', text: 'Encrypted tunnel established (AES-256).', time: '12:20' },
+          { from: 'Support', text: 'Your remote bridge is running smoothly.', time: '12:24' }
+        ],
+        files: [
+          { name: 'DCIM', type: 'folder', size: '142 items' },
+          { name: 'Download', type: 'folder', size: '18 items' },
+          { name: 'Documents', type: 'folder', size: '11 items' },
+          { name: 'Audio', type: 'folder', size: '24 items' },
+          { name: 'session_export.zip', type: 'file', size: '38.4 MB' }
+        ],
+        pingHistory: [18, 19, 17, 21, 18, 20, 19, 17, 18, 22, 19, 18, 20, 17, 19],
+        logs: []
+      };
+
+      // -------------------- RANDOM 5-DIGIT PLACEHOLDER (NEVER A VALID USER) --------------------
+      function generateRandomPlaceholder() {
+        let num = String(Math.floor(10000 + Math.random() * 90000));
+        while (Object.prototype.hasOwnProperty.call(VALID_USERS, num)) {
+          num = String(Math.floor(10000 + Math.random() * 90000));
+        }
+        document.getElementById('loginUsername').placeholder = `مثال: ${num}`;
+      }
+      generateRandomPlaceholder();
+
+      // -------------------- WEB AUDIO FEEDBACK --------------------
+      let audioCtx = null;
+      function playTone(freq = 540, duration = 0.045, type = 'sine') {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      // -------------------- SESSION LOGS --------------------
+      function addLog(eventText) {
+        const now = new Date();
+        const ts = now.toTimeString().split(' ')[0];
+        state.logs.unshift(`[${ts}] ${eventText}`);
+        if (state.logs.length > 40) state.logs.pop();
+        const logsPanel = document.getElementById('logsPanel');
+        if (logsPanel) {
+          logsPanel.innerHTML = state.logs.map(l => `<div class="border-b border-[#141b29] pb-1">${l}</div>`).join('');
+        }
+      }
+      addLog('TLS 1.3 handshake completed with PackPad Relay');
+      addLog('Target Android Device (842 910 356) stream active');
+
+      // -------------------- TOAST & COPY --------------------
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0', '-translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', '-translate-y-2');
+        }, 2200);
+      }
+
+      function copyText(text, label = 'Copied to clipboard') {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(label);
+        } catch (e) {
+          showToast('Copy failed');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // -------------------- NORMALIZE PERSIAN / ARABIC DIGITS --------------------
+      function normalizeDigits(str) {
+        if (!str) return '';
+        const persian = '۰۱۲۳۴۵۶۷۸۹';
+        const arabic = '٠١٢٣٤٥٦٧٨٩';
+        return String(str)
+          .replace(/[۰-۹]/g, (d) => String(persian.indexOf(d)))
+          .replace(/[٠-٩]/g, (d) => String(arabic.indexOf(d)))
+          .replace(/\s+/g, '')
+          .trim();
+      }
+
+      // -------------------- LOGIN DOM ELEMENTS & HANDLERS --------------------
+      const loginScreen = document.getElementById('loginScreen');
+      const loginCard = document.getElementById('loginCard');
+      const loginForm = document.getElementById('loginForm');
+      const loginUsername = document.getElementById('loginUsername');
+      const loginPassword = document.getElementById('loginPassword');
+      const loginError = document.getElementById('loginError');
+      const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+      const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+      const phoneMockup = document.getElementById('phoneMockup');
+      const disconnectedPanel = document.getElementById('disconnectedPanel');
+      const connectToggleBtn = document.getElementById('connectToggleBtn');
+      const reconnectBtn = document.getElementById('reconnectBtn');
+
+      if (togglePasswordBtn && loginPassword) {
+        togglePasswordBtn.addEventListener('click', () => {
+          const isPwd = loginPassword.type === 'password';
+          loginPassword.type = isPwd ? 'text' : 'password';
+        });
+      }
+
+      const loginTelegramBtn = document.getElementById('loginTelegramBtn');
+      if (loginTelegramBtn) {
+        loginTelegramBtn.addEventListener('click', () => {
+          copyText('@packpad_official', 'Telegram handle copied');
+        });
+      }
+
+      // -------------------- HANDSHAKE OVERLAY HELPER --------------------
+      function runHandshakeOverlay(onComplete) {
+        const overlay = document.getElementById('handshakeOverlay');
+        const stepText = document.getElementById('handshakeStepText');
+        if (!overlay || !stepText) {
+          if (onComplete) onComplete();
+          return;
+        }
+        overlay.style.display = 'flex';
+        overlay.classList.remove('hidden');
+        stepText.textContent = 'Authenticating...';
+        setTimeout(() => {
+          stepText.textContent = 'Establishing AES-256 Tunnel...';
+        }, 400);
+        setTimeout(() => {
+          stepText.textContent = 'Syncing Remote Display...';
+        }, 820);
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          overlay.style.display = 'none';
+          if (onComplete) onComplete();
+        }, 1220);
+      }
+
+      let isLoggingIn = false;
+      function handleLoginAttempt(e) {
+        if (e) e.preventDefault();
+        if (isLoggingIn) return;
+
+        const u = normalizeDigits(loginUsername.value);
+        const p = normalizeDigits(loginPassword.value);
+
+        if (Object.prototype.hasOwnProperty.call(VALID_USERS, u) && VALID_USERS[u] === p) {
+          isLoggingIn = true;
+          playTone(680, 0.08);
+          loginError.classList.add('hidden');
+          state.currentUser = u;
+          const accEl = document.getElementById('accountClientId');
+          if (accEl) accEl.textContent = `Client ID: ${u}`;
+
+          runHandshakeOverlay(() => {
+            playTone(880, 0.08);
+            loginScreen.classList.add('hidden', 'opacity-0', 'pointer-events-none');
+            loginScreen.style.display = 'none';
+            isLoggingIn = false;
+            addLog(`Client ${u} authenticated successfully`);
+            showToast(`خوش آمدید • شناسه ${u}`);
+          });
+        } else {
+          playTone(210, 0.14, 'sawtooth');
+          loginError.classList.remove('hidden');
+          loginCard.classList.remove('animate-shake');
+          void loginCard.offsetWidth;
+          loginCard.classList.add('animate-shake');
+        }
+      }
+
+      if (loginForm) {
+        loginForm.addEventListener('submit', handleLoginAttempt);
+      }
+      if (loginSubmitBtn) {
+        loginSubmitBtn.addEventListener('click', handleLoginAttempt);
+      }
+
+      function signOut() {
+        playTone(400);
+        state.currentUser = null;
+        isLoggingIn = false;
+        loginUsername.value = '';
+        loginPassword.value = '';
+        loginError.classList.add('hidden');
+        generateRandomPlaceholder();
+        loginScreen.style.display = 'flex';
+        loginScreen.classList.remove('hidden', 'pointer-events-none', 'opacity-0');
+        switchTab('remote');
+        addLog('Client signed out');
+      }
+      document.getElementById('accountLogoutBtn').addEventListener('click', signOut);
+
+      // -------------------- CONNECT / DISCONNECT & HARDWARE BUTTONS --------------------
+      function setConnectedState(isConn) {
+        state.connected = isConn;
+        const dot = document.getElementById('statusDot');
+        const txt = document.getElementById('statusText');
+        const sub = document.getElementById('statusSubtitle');
+        const tel = document.getElementById('telemetryRow');
+
+        if (isConn) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-[#22c55e] pulse-online inline-block shrink-0';
+          txt.textContent = 'Connected';
+          sub.textContent = 'Online • ID: 842 910 356';
+          connectToggleBtn.textContent = 'Disconnect';
+          connectToggleBtn.className = 'bg-[#2563eb] hover:bg-[#1d4ed8] active:scale-95 transition text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md shrink-0';
+          phoneMockup.classList.remove('hidden');
+          disconnectedPanel.classList.add('hidden');
+          tel.classList.remove('opacity-40');
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 inline-block shrink-0';
+          txt.textContent = 'Disconnected';
+          sub.textContent = 'Offline • Ready to connect';
+          connectToggleBtn.textContent = 'Connect';
+          connectToggleBtn.className = 'bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md shrink-0';
+          phoneMockup.classList.add('hidden');
+          disconnectedPanel.classList.remove('hidden');
+          tel.classList.add('opacity-40');
+        }
+      }
+
+      if (connectToggleBtn) {
+        connectToggleBtn.addEventListener('click', () => {
+          playTone(state.connected ? 380 : 640);
+          if (state.connected) {
+            setConnectedState(false);
+            addLog('Session disconnected by user');
+            showToast('Disconnected from Android Device');
+          } else {
+            runHandshakeOverlay(() => {
+              setConnectedState(true);
+              addLog('Reconnected to Android Device');
+              showToast('Connected to Android Device');
+            });
+          }
+        });
+      }
+
+      if (reconnectBtn) {
+        reconnectBtn.addEventListener('click', () => {
+          playTone(640);
+          runHandshakeOverlay(() => {
+            setConnectedState(true);
+            addLog('Reconnected via Remote ID');
+            showToast('Connected to Android Device');
+          });
+        });
+      }
+
+      // Hardware Volume & Power Buttons
+      let volHudTimer = null;
+      function adjustVolume(delta) {
+        state.volume = Math.max(0, Math.min(100, state.volume + delta));
+        playTone(delta > 0 ? 680 : 480);
+        const hud = document.getElementById('volumeHud');
+        const fill = document.getElementById('volumeBarFill');
+        const txt = document.getElementById('volumeHudText');
+        if (fill) fill.style.height = `${state.volume}%`;
+        if (txt) txt.textContent = `${state.volume}%`;
+        if (hud) {
+          hud.classList.remove('opacity-0');
+          clearTimeout(volHudTimer);
+          volHudTimer = setTimeout(() => hud.classList.add('opacity-0'), 1400);
+        }
+      }
+
+      const hwVolUp = document.getElementById('hwVolUp');
+      const hwVolDown = document.getElementById('hwVolDown');
+      const hwPower = document.getElementById('hwPower');
+      const phoneLockOverlay = document.getElementById('phoneLockOverlay');
+      const unlockPhoneBtn = document.getElementById('unlockPhoneBtn');
+
+      if (hwVolUp) hwVolUp.addEventListener('click', (e) => { e.stopPropagation(); adjustVolume(10); });
+      if (hwVolDown) hwVolDown.addEventListener('click', (e) => { e.stopPropagation(); adjustVolume(-10); });
+      if (hwPower && phoneLockOverlay) {
+        hwPower.addEventListener('click', (e) => {
+          e.stopPropagation();
+          playTone(420);
+          phoneLockOverlay.classList.toggle('hidden');
+        });
+      }
+      if (unlockPhoneBtn && phoneLockOverlay) {
+        unlockPhoneBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          playTone(620);
+          phoneLockOverlay.classList.add('hidden');
+        });
+      }
+
+      // -------------------- CLOCK & LIVE TELEMETRY --------------------
+      function updateClock() {
+        const now = new Date();
+        const h = now.getHours() % 12 || 12;
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const timeStr = `${h}:${m}`;
+        document.getElementById('phoneClock').textContent = timeStr;
+        document.getElementById('shadeClock').textContent = timeStr;
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const dateStr = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+        document.getElementById('phoneDate').textContent = dateStr;
+        const shadeDate = document.getElementById('shadeDate');
+        if (shadeDate) shadeDate.textContent = dateStr;
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      setInterval(() => {
+        if (!state.connected) return;
+        const basePing = state.qs.airplane ? 185 : 16;
+        const ping = basePing + Math.floor(Math.random() * 11);
+        const fps = Math.min(state.fpsCap, state.fpsCap - Math.floor(Math.random() * 2));
+        const bitrate = state.qs.airplane ? '0.4' : (3.8 + Math.random() * 0.8).toFixed(1);
+        const pingEl = document.getElementById('pingStat');
+        pingEl.textContent = `${ping} ms`;
+        pingEl.className = state.qs.airplane ? 'text-amber-400' : 'text-emerald-400';
+        document.getElementById('fpsStat').textContent = fps;
+        document.getElementById('bitrateStat').textContent = `${bitrate} Mbps`;
+        state.pingHistory.push(Math.min(35, ping));
+        if (state.pingHistory.length > 24) state.pingHistory.shift();
+        drawDiagCanvas();
+      }, 1800);
+      // -------------------- DRAGGABLE NOTIFICATION SHADE & QUICK SETTINGS --------------------
+      const quickShade = document.getElementById('quickSettingsShade');
+      const phoneStatusBar = document.getElementById('phoneStatusBar');
+      const shadeDragHandle = document.getElementById('shadeDragHandle');
+
+      function setShadeOpen(open) {
+        state.shadeOpen = open;
+        quickShade.classList.add('shade-transition');
+        quickShade.style.transform = open ? 'translateY(0%)' : 'translateY(-100%)';
+        playTone(open ? 580 : 460);
+      }
+
+      // Drag down from status bar (Mouse + Touch)
+      let dragStartY = 0;
+      let isDraggingDown = false;
+      let dragMoved = false;
+
+      function startDownDrag(clientY) {
+        isDraggingDown = true;
+        dragMoved = false;
+        dragStartY = clientY;
+        quickShade.classList.remove('shade-transition');
+      }
+
+      function moveDownDrag(clientY) {
+        if (!isDraggingDown) return;
+        const dy = clientY - dragStartY;
+        if (dy > 6) dragMoved = true;
+        const screenH = phoneScreen.clientHeight || 480;
+        const pct = Math.min(0, -100 + (Math.max(0, dy) / screenH) * 100);
+        quickShade.style.transform = `translateY(${pct}%)`;
+      }
+
+      function endDownDrag(clientY) {
+        if (!isDraggingDown) return;
+        isDraggingDown = false;
+        const dy = clientY - dragStartY;
+        if (!dragMoved || dy > 55) {
+          setShadeOpen(true);
+        } else {
+          setShadeOpen(false);
+        }
+      }
+
+      phoneStatusBar.addEventListener('mousedown', (e) => { e.stopPropagation(); startDownDrag(e.clientY); });
+      window.addEventListener('mousemove', (e) => { if (isDraggingDown) moveDownDrag(e.clientY); });
+      window.addEventListener('mouseup', (e) => { if (isDraggingDown) endDownDrag(e.clientY); });
+
+      phoneStatusBar.addEventListener('touchstart', (e) => { e.stopPropagation(); startDownDrag(e.touches[0].clientY); }, { passive: true });
+      phoneStatusBar.addEventListener('touchmove', (e) => { if (isDraggingDown) moveDownDrag(e.touches[0].clientY); }, { passive: true });
+      phoneStatusBar.addEventListener('touchend', (e) => { if (isDraggingDown) endDownDrag(e.changedTouches[0].clientY); });
+
+      // Drag up from bottom handle to close (Mouse + Touch)
+      let upStartY = 0;
+      let isDraggingUp = false;
+      let upMoved = false;
+
+      function startUpDrag(clientY) {
+        isDraggingUp = true;
+        upMoved = false;
+        upStartY = clientY;
+        quickShade.classList.remove('shade-transition');
+      }
+
+      function moveUpDrag(clientY) {
+        if (!isDraggingUp) return;
+        const dy = clientY - upStartY;
+        if (dy < -6) upMoved = true;
+        const screenH = phoneScreen.clientHeight || 480;
+        const pct = Math.max(-100, Math.min(0, (dy / screenH) * 100));
+        quickShade.style.transform = `translateY(${pct}%)`;
+      }
+
+      function endUpDrag(clientY) {
+        if (!isDraggingUp) return;
+        isDraggingUp = false;
+        const dy = clientY - upStartY;
+        if (!upMoved || dy < -45) {
+          setShadeOpen(false);
+        } else {
+          setShadeOpen(true);
+        }
+      }
+
+      shadeDragHandle.addEventListener('mousedown', (e) => { e.stopPropagation(); startUpDrag(e.clientY); });
+      window.addEventListener('mousemove', (e) => { if (isDraggingUp) moveUpDrag(e.clientY); });
+      window.addEventListener('mouseup', (e) => { if (isDraggingUp) endUpDrag(e.clientY); });
+
+      shadeDragHandle.addEventListener('touchstart', (e) => { e.stopPropagation(); startUpDrag(e.touches[0].clientY); }, { passive: true });
+      shadeDragHandle.addEventListener('touchmove', (e) => { if (isDraggingUp) moveUpDrag(e.touches[0].clientY); }, { passive: true });
+      shadeDragHandle.addEventListener('touchend', (e) => { if (isDraggingUp) endUpDrag(e.changedTouches[0].clientY); });
+
+      // Sync Quick Settings UI & Status Bar Icons
+      function syncQuickSettingsUI() {
+        document.querySelectorAll('.qs-tile').forEach(tile => {
+          const key = tile.dataset.tile;
+          const active = !!state.qs[key];
+          tile.classList.toggle('bg-blue-600', active);
+          tile.classList.toggle('text-white', active);
+          tile.classList.toggle('bg-[#161e2e]', !active);
+          tile.classList.toggle('text-slate-300', !active);
+        });
+
+        document.getElementById('sbWifiIcon').classList.toggle('hidden', !state.qs.wifi || state.qs.airplane);
+        document.getElementById('sbDataIcon').classList.toggle('hidden', !state.qs.mobile || state.qs.airplane);
+        document.getElementById('sbBtIcon').classList.toggle('hidden', !state.qs.bt);
+        document.getElementById('sbAirplaneIcon').classList.toggle('hidden', !state.qs.airplane);
+        document.getElementById('sbDndIcon').classList.toggle('hidden', !state.qs.dnd);
+        document.getElementById('flashlightGlow').style.opacity = state.qs.torch ? '1' : '0';
+
+        const batTxt = document.getElementById('sbBatteryText');
+        const shadeBat = document.getElementById('shadeBatteryBadge');
+        batTxt.classList.toggle('text-amber-400', state.qs.battery);
+        shadeBat.className = state.qs.battery ? 'text-amber-400 font-semibold' : 'text-emerald-400 font-semibold';
+      }
+
+      document.querySelectorAll('.qs-tile').forEach(tile => {
+        tile.addEventListener('click', (e) => {
+          e.stopPropagation();
+          playTone(620);
+          const key = tile.dataset.tile;
+          state.qs[key] = !state.qs[key];
+
+          if (key === 'airplane') {
+            if (state.qs.airplane) {
+              state.qs.wifi = false;
+              state.qs.mobile = false;
+              showToast('Warning: Airplane Mode active on remote device');
+              addLog('WARNING: Airplane Mode enabled on remote device (latency spike)');
+            } else {
+              state.qs.wifi = true;
+              state.qs.mobile = true;
+              showToast('Airplane Mode disabled • Signal restored');
+              addLog('Airplane Mode disabled • Remote signal restored');
+            }
+          } else if (key === 'rotate') {
+            state.landscape = state.qs.rotate;
+            phoneMockup.classList.toggle('phone-landscape', state.landscape);
+          } else {
+            addLog(`Quick tile [${key}] toggled ${state.qs[key] ? 'ON' : 'OFF'}`);
+          }
+          syncQuickSettingsUI();
+        });
+      });
+
+      // Render & Dismiss Shade Notifications
+      function renderShadeNotifications() {
+        const list = document.getElementById('shadeNotifList');
+        if (!state.notifications.length) {
+          list.innerHTML = `<div class="text-center text-slate-500 py-3 text-[10px]">No notifications</div>`;
+          return;
+        }
+        list.innerHTML = state.notifications.map(n => `
+          <div class="bg-[#111726] border border-[#1b2436] rounded-xl p-2 flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2 min-w-0">
+              <span class="text-xs mt-0.5">${n.icon}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-semibold text-white truncate">${n.app}</span>
+                  <span class="text-[9px] text-slate-500">• ${n.time}</span>
+                </div>
+                <p class="text-slate-300 text-[9.5px] truncate">${n.text}</p>
+              </div>
+            </div>
+            <button data-nid="${n.id}" class="dismiss-notif text-slate-500 hover:text-white px-1 text-xs leading-none">×</button>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('.dismiss-notif').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = Number(btn.dataset.nid);
+            state.notifications = state.notifications.filter(n => n.id !== id);
+            renderShadeNotifications();
+          });
+        });
+      }
+      renderShadeNotifications();
+      syncQuickSettingsUI();
+
+      document.getElementById('clearAllNotifsBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        playTone(480);
+        state.notifications = [];
+        renderShadeNotifications();
+        showToast('Notifications cleared');
+      });
+
+      document.getElementById('brightnessSlider').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        document.getElementById('brightnessVal').textContent = `${val}%`;
+        const darkness = ((100 - val) / 100) * 0.72;
+        document.getElementById('brightnessOverlay').style.opacity = darkness.toFixed(2);
+      });
+
+      // -------------------- PHONE SCREEN INTERACTIONS & APPS --------------------
+      const phoneScreen = document.getElementById('phoneScreen');
+      const phoneHomeScreen = document.getElementById('phoneHomeScreen');
+      const phoneAppContainer = document.getElementById('phoneAppContainer');
+
+      phoneScreen.addEventListener('click', (e) => {
+        if (!state.controlMode) return;
+        const rect = phoneScreen.getBoundingClientRect();
+        const ripple = document.createElement('div');
+        ripple.className = 'touch-ripple';
+        ripple.style.left = `${e.clientX - rect.left}px`;
+        ripple.style.top = `${e.clientY - rect.top}px`;
+        phoneScreen.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 520);
+      });
+
+      function triggerFlash() {
+        const fl = document.getElementById('flashOverlay');
+        fl.classList.remove('flash-active');
+        void fl.offsetWidth;
+        fl.classList.add('flash-active');
+      }
+
+      function renderSmsThread() {
+        const container = document.getElementById('smsThreadList');
+        if (!container) return;
+        container.innerHTML = state.smsMessages.map(m => `
+          <div class="bg-[#161e2e] p-2 rounded-xl">
+            <div class="flex justify-between font-semibold text-white text-[10px]">
+              <span>${m.from}</span><span class="text-slate-400 text-[9px]">${m.time}</span>
+            </div>
+            <p class="text-slate-300 text-[10px] mt-0.5">${m.text}</p>
+          </div>
+        `).join('');
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function openPhoneApp(appName) {
+        if (!state.controlMode) {
+          showToast('Enable Control mode to interact');
+          return;
+        }
+        playTone(640);
+        addLog(`Launched remote app: ${appName}`);
+        phoneHomeScreen.classList.add('hidden');
+        phoneAppContainer.classList.remove('hidden');
+
+        if (appName === 'phone') {
+          state.dialNumber = '';
+          phoneAppContainer.innerHTML = `
+            <div class="p-3.5 flex-1 flex flex-col justify-between bg-[#0b0f19]">
+              <div class="text-center pt-2">
+                <p class="text-[9px] text-slate-400 uppercase tracking-wider">Phone Dialer</p>
+                <p id="dialDisplay" class="text-lg font-mono text-white mt-1 h-6 tracking-wider"></p>
+              </div>
+              <div class="grid grid-cols-3 gap-2 px-2">
+                ${['1','2','3','4','5','6','7','8','9','*','0','#'].map(k => `
+                  <button class="dial-key h-9 rounded-full bg-[#161e2e] hover:bg-[#1e293b] active:scale-90 text-xs font-semibold text-white transition" data-key="${k}">${k}</button>
+                `).join('')}
+              </div>
+              <div class="flex justify-center pt-1">
+                <button id="callBtn" class="w-10 h-10 rounded-full bg-emerald-500 hover:bg-emerald-400 flex items-center justify-center text-white shadow-lg active:scale-90 transition">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+          phoneAppContainer.querySelectorAll('.dial-key').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              playTone(720);
+              if (state.dialNumber.length < 12) {
+                state.dialNumber += btn.dataset.key;
+                document.getElementById('dialDisplay').textContent = state.dialNumber;
+              }
+            });
+          });
+          document.getElementById('callBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            showToast(state.dialNumber ? `Dialing ${state.dialNumber}...` : 'Enter a number');
+          });
+        } else if (appName === 'messages') {
+          phoneAppContainer.innerHTML = `
+            <div class="px-3 py-2 border-b border-slate-800 text-xs font-semibold">Messages</div>
+            <div id="smsThreadList" class="flex-1 p-2.5 space-y-2 overflow-y-auto"></div>
+            <form id="smsReplyForm" class="p-2 border-t border-slate-800 flex gap-1.5">
+              <input id="smsReplyInput" type="text" placeholder="Reply..." class="flex-1 bg-[#161e2e] rounded-lg px-2.5 py-1.5 text-[11px] text-white outline-none" />
+              <button type="submit" class="bg-blue-600 text-white text-[10px] font-semibold px-2.5 rounded-lg">Send</button>
+            </form>
+          `;
+          renderSmsThread();
+          document.getElementById('smsReplyForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('smsReplyInput');
+            const val = inp.value.trim();
+            if (!val) return;
+            state.smsMessages.push({ from: 'You', text: val, time: 'Now' });
+            inp.value = '';
+            renderSmsThread();
+            addLog('SMS reply sent from remote');
+          });
+        } else if (appName === 'chrome') {
+          phoneAppContainer.innerHTML = `
+            <div class="bg-[#1e293b] px-2.5 py-2 flex items-center gap-1.5 text-[10px]">
+              <span class="text-emerald-400">🔒</span>
+              <input id="chromeUrlInput" type="text" value="https://packpad.io" class="flex-1 bg-[#0f172a] rounded-full px-2.5 py-1 text-slate-200 outline-none" />
+            </div>
+            <div class="flex-1 p-4 flex flex-col items-center justify-center text-center bg-gradient-to-b from-[#0f172a] to-[#05070b]">
+              <div class="w-11 h-11 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 font-bold text-lg mb-2.5">P</div>
+              <h3 class="text-xs font-bold text-white">packpad Cloud</h3>
+              <p class="text-[10px] text-slate-400 mt-1">Enterprise low-latency remote bridge active.</p>
+            </div>
+          `;
+        } else if (appName === 'camera') {
+          phoneAppContainer.innerHTML = `
+            <div class="flex-1 bg-black relative flex flex-col items-center justify-between p-4">
+              <span class="text-[9px] text-amber-400 tracking-widest">HDR • REMOTE CAM</span>
+              <div class="w-24 h-24 border border-white/30 rounded-xl flex items-center justify-center">
+                <div class="w-2 h-2 rounded-full bg-amber-400/80"></div>
+              </div>
+              <button id="shutterBtn" class="w-11 h-11 rounded-full border-4 border-white bg-white/20 active:scale-90 transition"></button>
+            </div>
+          `;
+          document.getElementById('shutterBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            playTone(880, 0.06);
+            triggerFlash();
+            showToast('Photo captured to DCIM');
+            addLog('Remote camera shutter triggered');
+          });
+        } else if (appName === 'photos') {
+          phoneAppContainer.innerHTML = `
+            <div class="px-3 py-2 border-b border-slate-800 text-xs font-semibold">Photos</div>
+            <div class="p-2.5 grid grid-cols-2 gap-2 overflow-y-auto">
+              <div class="h-24 rounded-xl bg-gradient-to-br from-purple-600 to-pink-500"></div>
+              <div class="h-24 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400"></div>
+              <div class="h-24 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700"></div>
+              <div class="h-24 rounded-xl bg-gradient-to-br from-amber-500 to-rose-600"></div>
+            </div>
+          `;
+        } else {
+          phoneAppContainer.innerHTML = `
+            <div class="flex-1 flex flex-col items-center justify-center p-4 text-center">
+              <p class="text-sm font-bold capitalize">${appName}</p>
+              <p class="text-[10px] text-slate-400 mt-1">Running on Android Device</p>
+            </div>
+          `;
+        }
+      }
+
+      function goHome() {
+        playTone(480);
+        phoneAppContainer.classList.add('hidden');
+        phoneHomeScreen.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.phone-app-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openPhoneApp(btn.dataset.app);
+        });
+      });
+
+      document.getElementById('androidHomeBtn').addEventListener('click', goHome);
+      document.getElementById('androidBackBtn').addEventListener('click', goHome);
+      document.getElementById('androidRecentsBtn').addEventListener('click', () => {
+        playTone(520);
+        phoneHomeScreen.classList.add('hidden');
+        phoneAppContainer.classList.remove('hidden');
+        phoneAppContainer.innerHTML = `
+          <div class="p-3 flex-1 flex flex-col justify-between bg-[#070a12]">
+            <p class="text-[10px] text-slate-400 text-center">Recent Apps</p>
+            <div class="space-y-2">
+              <button onclick="document.getElementById('androidHomeBtn').click()" class="w-full bg-[#161e2e] p-2.5 rounded-xl text-left text-xs font-semibold">🌐 Chrome</button>
+              <button onclick="document.getElementById('androidHomeBtn').click()" class="w-full bg-[#161e2e] p-2.5 rounded-xl text-left text-xs font-semibold">💬 Messages</button>
+            </div>
+            <button id="clearRecentsBtn" class="text-[10px] text-blue-400 font-semibold py-1">Clear All</button>
+          </div>
+        `;
+        document.getElementById('clearRecentsBtn').addEventListener('click', () => {
+          goHome();
+          showToast('Recent apps cleared');
+        });
+      });
+
+      // -------------------- MODAL ENGINE --------------------
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalSheet = document.getElementById('modalSheet');
+      function openModal(html) {
+        playTone(580);
+        modalSheet.innerHTML = html;
+        modalBackdrop.classList.remove('hidden');
+      }
+      function closeModal() {
+        modalBackdrop.classList.add('hidden');
+      }
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      // -------------------- NETWORK DIAGNOSTICS CANVAS --------------------
+      function drawDiagCanvas() {
+        const canvas = document.getElementById('diagCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1;
+        for (let y = 20; y < h; y += 25) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const data = state.pingHistory;
+        data.forEach((val, idx) => {
+          const x = (idx / Math.max(1, data.length - 1)) * w;
+          const y = h - ((val - 10) / 25) * h;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      // -------------------- HEADER BUTTONS --------------------
+      document.getElementById('telegramBtn').addEventListener('click', () => {
+        openModal(`
+          <div class="text-center">
+            <h3 class="text-base font-bold text-white">packpad Official Telegram</h3>
+            <p class="text-xs text-slate-400 mt-1 mb-4">24/7 enterprise support & relay status updates.</p>
+            <button id="copyTgBtn" class="w-full bg-[#1d74f5] hover:bg-[#2563eb] text-white text-xs font-semibold py-3 rounded-xl">Copy @packpad_official</button>
+          </div>
+        `);
+        document.getElementById('copyTgBtn').addEventListener('click', () => {
+          copyText('@packpad_official', 'Telegram handle copied');
+          closeModal();
+        });
+      });
+
+      document.getElementById('displayMenuBtn').addEventListener('click', () => {
+        openModal(`
+          <h3 class="text-sm font-bold text-white mb-3">Display & Scaling</h3>
+          <div class="space-y-2 text-xs">
+            <button id="dispFit" class="w-full bg-[#161e2e] hover:bg-blue-600/20 p-3 rounded-xl text-left font-medium">📐 Fit to Screen (Default)</button>
+            <button id="dispOrig" class="w-full bg-[#161e2e] hover:bg-blue-600/20 p-3 rounded-xl text-left font-medium">🔍 Original Size (100%)</button>
+            <button id="dispFull" class="w-full bg-[#161e2e] hover:bg-blue-600/20 p-3 rounded-xl text-left font-medium">⛶ Toggle Fullscreen</button>
+          </div>
+        `);
+        document.getElementById('dispFit').onclick = () => { phoneMockup.style.transform = state.landscape ? 'rotate(90deg) scale(0.74)' : 'scale(1)'; closeModal(); };
+        document.getElementById('dispOrig').onclick = () => { phoneMockup.style.transform = 'scale(1.04)'; closeModal(); };
+        document.getElementById('dispFull').onclick = () => {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+          else document.exitFullscreen?.();
+          closeModal();
+        };
+      });
+
+      document.getElementById('settingsBtn').addEventListener('click', () => {
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-white">Settings</h3>
+            <span class="text-[10px] font-mono text-slate-400">PackPad Pro</span>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between bg-[#05070b] p-3 rounded-xl border border-[#161e2e]">
+              <span>Video Quality</span>
+              <select id="setQuality" class="bg-[#0d121c] text-blue-400 font-semibold outline-none">
+                <option ${state.quality === '1080p HD' ? 'selected' : ''}>1080p HD</option>
+                <option ${state.quality === '720p Fast' ? 'selected' : ''}>720p Fast</option>
+                <option ${state.quality === '4K Ultra' ? 'selected' : ''}>4K Ultra</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between bg-[#05070b] p-3 rounded-xl border border-[#161e2e]">
+              <span>Codec</span>
+              <select id="setCodec" class="bg-[#0d121c] text-blue-400 font-semibold outline-none">
+                <option ${state.codec === 'H.264' ? 'selected' : ''}>H.264</option>
+                <option ${state.codec === 'VP9' ? 'selected' : ''}>VP9</option>
+              </select>
+            </div>
+            <label class="flex items-center justify-between bg-[#05070b] p-3 rounded-xl border border-[#161e2e] cursor-pointer">
+              <span>UI Sound Effects</span>
+              <input id="setSound" type="checkbox" ${state.soundEnabled ? 'checked' : ''} class="accent-blue-600 w-4 h-4"/>
+            </label>
+            <label class="flex items-center justify-between bg-[#05070b] p-3 rounded-xl border border-[#161e2e] cursor-pointer">
+              <span>Auto-Reconnect</span>
+              <input id="setAutoRec" type="checkbox" ${state.autoReconnect ? 'checked' : ''} class="accent-blue-600 w-4 h-4"/>
+            </label>
+            <button id="settingsSignOut" class="w-full mt-2 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-bold py-2.5 rounded-xl">Sign Out (خروج)</button>
+          </div>
+        `);
+        document.getElementById('setQuality').onchange = (e) => { state.quality = e.target.value; showToast(`Quality: ${state.quality}`); };
+        document.getElementById('setCodec').onchange = (e) => { state.codec = e.target.value; addLog(`Video codec switched to ${state.codec}`); };
+        document.getElementById('setSound').onchange = (e) => { state.soundEnabled = e.target.checked; };
+        document.getElementById('setAutoRec').onchange = (e) => { state.autoReconnect = e.target.checked; };
+        document.getElementById('settingsSignOut').onclick = () => { closeModal(); signOut(); };
+      });
+
+      // -------------------- 5-BUTTON ACTION TOOLBAR --------------------
+      document.getElementById('actControl').addEventListener('click', () => {
+        state.controlMode = !state.controlMode;
+        const btn = document.getElementById('actControl');
+        btn.classList.toggle('text-[#3b82f6]', state.controlMode);
+        btn.classList.toggle('text-slate-400', !state.controlMode);
+        showToast(state.controlMode ? 'Interactive Control: ON' : 'View-Only Mode');
+      });
+
+      document.getElementById('actKeyboard').addEventListener('click', () => {
+        openModal(`
+          <h3 class="text-sm font-bold text-white mb-2">Remote Keyboard Injector</h3>
+          <div class="flex gap-2 mb-3">
+            <input id="kbdInput" type="text" placeholder="Type text to inject into device..." class="flex-1 bg-[#05070b] border border-[#1e293b] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-blue-500" />
+            <button id="kbdSendBtn" class="bg-[#2563eb] text-white text-xs font-semibold px-3.5 rounded-xl">Inject</button>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5 text-[10px]">
+            <button data-k="ENTER" class="kbd-spec bg-[#161e2e] py-2 rounded-lg font-semibold">Enter</button>
+            <button data-k="BACK" class="kbd-spec bg-[#161e2e] py-2 rounded-lg font-semibold">Bksp</button>
+            <button data-k="HOME" class="kbd-spec bg-[#161e2e] py-2 rounded-lg font-semibold">Home</button>
+            <button data-k="COPY" class="kbd-spec bg-[#161e2e] py-2 rounded-lg font-semibold">Copy</button>
+            <button data-k="PASTE" class="kbd-spec bg-[#161e2e] py-2 rounded-lg font-semibold">Paste</button>
+          </div>
+        `);
+        document.getElementById('kbdSendBtn').onclick = () => {
+          const val = document.getElementById('kbdInput').value;
+          const target = document.getElementById('smsReplyInput') || document.getElementById('phoneSearchInput');
+          if (target) target.value += val;
+          addLog(`Keyboard injected: "${val}"`);
+          showToast('Text injected to device');
+          closeModal();
+        };
+        modalSheet.querySelectorAll('.kbd-spec').forEach(b => {
+          b.onclick = () => {
+            const k = b.dataset.k;
+            const target = document.getElementById('smsReplyInput') || document.getElementById('phoneSearchInput');
+            if (k === 'HOME') goHome();
+            else if (k === 'BACK' && target) target.value = target.value.slice(0, -1);
+            else if (k === 'PASTE' && target) target.value += state.remoteClipboard;
+            showToast(`Sent key: ${k}`);
+          };
+        });
+      });
+
+      document.getElementById('actClipboard').addEventListener('click', () => {
+        openModal(`
+          <h3 class="text-sm font-bold text-white mb-2">Two-Way Clipboard Sync</h3>
+          <textarea id="clipArea" rows="3" class="w-full bg-[#05070b] border border-[#1e293b] rounded-xl p-3 text-xs text-slate-200 outline-none focus:border-blue-500 mb-3">${state.remoteClipboard}</textarea>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button id="pushClipBtn" class="bg-[#2563eb] text-white text-xs font-semibold py-2.5 rounded-xl">Push to Remote</button>
+            <button id="pullClipBtn" class="bg-[#161e2e] text-slate-200 text-xs font-semibold py-2.5 rounded-xl">Pull & Copy</button>
+          </div>
+          <p class="text-[10px] text-slate-400 mb-1.5">Recent History</p>
+          <div class="space-y-1 text-[10px] text-slate-300">
+            ${state.clipboardHistory.slice(0, 3).map(item => `<div class="bg-[#05070b] px-2.5 py-1.5 rounded-lg truncate border border-[#161e2e]">${item}</div>`).join('')}
+          </div>
+        `);
+        document.getElementById('pushClipBtn').onclick = () => {
+          state.remoteClipboard = document.getElementById('clipArea').value;
+          state.clipboardHistory.unshift(state.remoteClipboard);
+          addLog('Clipboard pushed to remote device');
+          showToast('Synced to Android Device');
+          closeModal();
+        };
+        document.getElementById('pullClipBtn').onclick = () => {
+          copyText(state.remoteClipboard, 'Remote clipboard copied');
+          closeModal();
+        };
+      });
+
+      document.getElementById('actFileTransfer').addEventListener('click', () => switchTab('files'));
+
+      // EXPANDED "MORE" ACTION DRAWER
+      document.getElementById('actMore').addEventListener('click', () => {
+        openModal(`
+          <h3 class="text-sm font-bold text-white mb-3">Advanced Remote Tools</h3>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button id="toolShot" class="bg-[#161e2e] hover:bg-[#1e293b] p-3 rounded-xl text-left font-medium">📸 Screenshot</button>
+            <button id="toolRec" class="bg-[#161e2e] hover:bg-[#1e293b] p-3 rounded-xl text-left font-medium">${state.isRecording ? '⏹ Stop Record' : '⏺ Screen Record'}</button>
+            <button id="toolAudio" class="bg-[#161e2e] hover:bg-[#1e293b] p-3 rounded-xl text-left font-medium">${state.audioStream ? '🔇 Mute Audio' : '🔊 Remote Audio'}</button>
+            <button id="toolPrivacy" class="bg-[#161e2e] hover:bg-[#1e293b] p-3 rounded-xl text-left font-medium">🛡️ Privacy Mode</button>
+            <button id="toolRotate" class="bg-[#161e2e] hover:bg-[#1e293b] p-3 rounded-xl text-left font-medium">🔄 Rotate Screen</button>
+            <button id="toolDiag" class="bg-[#161e2e] hover:bg-[#1e293b] p-3 rounded-xl text-left font-medium">📊 Network Diag</button>
+            <button id="toolReboot" class="col-span-2 bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 p-3 rounded-xl text-center font-semibold">⚡ Reboot Remote Device</button>
+          </div>
+        `);
+
+        // Screenshot
+        document.getElementById('toolShot').onclick = () => {
+          closeModal();
+          triggerFlash();
+          playTone(840, 0.06);
+          addLog('Screenshot captured (1080x2340 PNG)');
+          showToast('Screenshot saved');
+        };
+
+        // Screen Record
+        document.getElementById('toolRec').onclick = () => {
+          state.isRecording = !state.isRecording;
+          const badge = document.getElementById('recBadge');
+          if (state.isRecording) {
+            state.recSeconds = 0;
+            badge.classList.remove('hidden');
+            state.recInterval = setInterval(() => {
+              state.recSeconds++;
+              const mm = String(Math.floor(state.recSeconds / 60)).padStart(2, '0');
+              const ss = String(state.recSeconds % 60).padStart(2, '0');
+              document.getElementById('recTimer').textContent = `REC ${mm}:${ss}`;
+            }, 1000);
+            addLog('Screen recording started');
+            showToast('Recording started');
+          } else {
+            clearInterval(state.recInterval);
+            badge.classList.add('hidden');
+            addLog('Screen recording saved');
+            showToast('Recording saved to local');
+          }
+          closeModal();
+        };
+
+        // Remote Audio Stream
+        document.getElementById('toolAudio').onclick = () => {
+          state.audioStream = !state.audioStream;
+          const ab = document.getElementById('audioStreamBadge');
+          ab.classList.toggle('hidden', !state.audioStream);
+          ab.classList.toggle('inline-flex', state.audioStream);
+          addLog(`Remote audio stream ${state.audioStream ? 'enabled' : 'muted'}`);
+          showToast(state.audioStream ? 'Remote audio streaming' : 'Remote audio muted');
+          closeModal();
+        };
+
+        // Privacy Mode
+        document.getElementById('toolPrivacy').onclick = () => {
+          state.privacyMode = !state.privacyMode;
+          document.getElementById('privacyOverlay').classList.toggle('hidden', !state.privacyMode);
+          addLog(`Privacy Shield ${state.privacyMode ? 'activated' : 'disabled'}`);
+          closeModal();
+        };
+
+        // Rotate Screen
+        document.getElementById('toolRotate').onclick = () => {
+          state.landscape = !state.landscape;
+          phoneMockup.classList.toggle('phone-landscape', state.landscape);
+          addLog(`Orientation switched to ${state.landscape ? 'Landscape' : 'Portrait'}`);
+          closeModal();
+        };
+
+        // Network Diagnostics Modal
+        document.getElementById('toolDiag').onclick = () => {
+          openModal(`
+            <h3 class="text-sm font-bold text-white mb-2">Live Network Diagnostics</h3>
+            <canvas id="diagCanvas" width="340" height="110" class="w-full bg-[#05070b] border border-[#161e2e] rounded-xl mb-3"></canvas>
+            <div class="grid grid-cols-3 gap-2 text-[10px] font-mono text-center">
+              <div class="bg-[#05070b] p-2 rounded-xl border border-[#161e2e]"><span class="text-slate-500 block">PACKET LOSS</span><strong class="text-emerald-400">0.0%</strong></div>
+              <div class="bg-[#05070b] p-2 rounded-xl border border-[#161e2e]"><span class="text-slate-500 block">CODEC</span><strong class="text-blue-400">${state.codec}</strong></div>
+              <div class="bg-[#05070b] p-2 rounded-xl border border-[#161e2e]"><span class="text-slate-500 block">CIPHER</span><strong class="text-slate-200">AES-256</strong></div>
+            </div>
+          `);
+          drawDiagCanvas();
+        };
+
+        // Reboot Device
+        document.getElementById('toolReboot').onclick = () => {
+          closeModal();
+          const rb = document.getElementById('rebootOverlay');
+          const rbTxt = document.getElementById('rebootStatusText');
+          rb.classList.remove('hidden');
+          rbTxt.textContent = 'Shutting down Android Device...';
+          addLog('Reboot command sent to Android Device');
+          setTimeout(() => { rbTxt.textContent = 'Booting system...'; }, 1200);
+          setTimeout(() => { rbTxt.textContent = 'Reconnecting PackPad Bridge...'; }, 2400);
+          setTimeout(() => {
+            rb.classList.add('hidden');
+            goHome();
+            playTone(760, 0.08);
+            addLog('Android Device online after reboot');
+            showToast('Device rebooted successfully');
+          }, 3400);
+        };
+      });
+
+      document.getElementById('disablePrivacyBtn').addEventListener('click', () => {
+        state.privacyMode = false;
+        document.getElementById('privacyOverlay').classList.add('hidden');
+      });
+
+      // -------------------- BOTTOM NAVIGATION & SUB-TABS --------------------
+      const views = ['remote', 'devices', 'chat', 'files', 'account'];
+      function switchTab(tabName) {
+        playTone(500);
+        views.forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tabName));
+        document.getElementById('controlActionBar').classList.toggle('hidden', tabName !== 'remote');
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle('text-[#3b82f6]', active);
+          btn.classList.toggle('text-slate-500', !active);
+        });
+      }
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('openDeviceBtn').addEventListener('click', () => switchTab('remote'));
+
+      // Chat vs Logs Sub-tabs
+      document.getElementById('subTabChat').addEventListener('click', () => {
+        document.getElementById('chatPanel').classList.remove('hidden');
+        document.getElementById('logsPanel').classList.add('hidden');
+        document.getElementById('subTabChat').className = 'px-3 py-1 rounded-lg bg-[#2563eb] text-white transition';
+        document.getElementById('subTabLogs').className = 'px-3 py-1 rounded-lg text-slate-400 hover:text-white transition';
+      });
+      document.getElementById('subTabLogs').addEventListener('click', () => {
+        document.getElementById('chatPanel').classList.add('hidden');
+        document.getElementById('logsPanel').classList.remove('hidden');
+        document.getElementById('subTabLogs').className = 'px-3 py-1 rounded-lg bg-[#2563eb] text-white transition';
+        document.getElementById('subTabChat').className = 'px-3 py-1 rounded-lg text-slate-400 hover:text-white transition';
+      });
+
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('chatInput');
+        const text = inp.value.trim();
+        if (!text) return;
+        playTone(620);
+        const box = document.getElementById('chatMessages');
+        box.innerHTML += `
+          <div class="flex flex-col items-end">
+            <div class="bg-[#2563eb] text-white px-3 py-2 rounded-2xl rounded-tr-sm max-w-[82%]">${text.replace(/</g, '&lt;')}</div>
+            <span class="text-[10px] text-slate-500 mt-1 mr-1">Just now</span>
+          </div>
+        `;
+        inp.value = '';
+        box.scrollTop = box.scrollHeight;
+      });
+
+      // -------------------- FILE MANAGER & REAL FILE UPLOAD --------------------
+      function renderFiles() {
+        const list = document.getElementById('fileManagerList');
+        list.innerHTML = state.files.map((f, idx) => `
+          <div class="bg-[#0d121c] border border-[#161e2e] rounded-2xl p-3 flex items-center justify-between">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-[#161e2e] flex items-center justify-center text-sm shrink-0">
+                ${f.type === 'folder' ? '📁' : '📦'}
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-white truncate">${f.name}</p>
+                <p class="text-[10px] text-slate-400">${f.size}</p>
+              </div>
+            </div>
+            <button data-idx="${idx}" class="dl-btn text-[11px] text-blue-400 hover:text-blue-300 font-medium px-2.5 py-1 rounded-lg bg-blue-500/10 shrink-0">Download</button>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('.dl-btn').forEach(btn => {
+          btn.onclick = () => {
+            const file = state.files[btn.dataset.idx];
+            btn.textContent = '100% ✓';
+            btn.classList.add('text-emerald-400');
+            addLog(`Downloaded ${file.name} from remote`);
+            showToast(`Downloaded ${file.name}`);
+          };
+        });
+      }
+      renderFiles();
+
+      document.getElementById('realFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const box = document.getElementById('uploadProgressBox');
+        const fill = document.getElementById('uploadBarFill');
+        document.getElementById('uploadFileName').textContent = file.name;
+        box.classList.remove('hidden');
+        let pct = 0;
+        const iv = setInterval(() => {
+          pct += 20;
+          fill.style.width = `${pct}%`;
+          if (pct >= 100) {
+            clearInterval(iv);
+            setTimeout(() => {
+              box.classList.add('hidden');
+              fill.style.width = '0%';
+              const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+              state.files.unshift({ name: file.name, type: 'file', size: `${sizeMB} MB` });
+              renderFiles();
+              addLog(`Uploaded ${file.name} (${sizeMB} MB) to /storage/emulated/0/`);
+              showToast(`Uploaded ${file.name}`);
+            }, 350);
+          }
+        }, 160);
+        e.target.value = '';
+      });
+    })();
+  </script>
+</body>
+</html>
